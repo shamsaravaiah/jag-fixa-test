@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>People & Dates — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+
+      <div class="grid g-3" style="margin-bottom:24px;">
+        <div class="card card-pad">
+          <div class="eyebrow" style="margin-bottom:8px;">Option 1</div>
+          <div style="font-weight:650;margin-bottom:4px;">Upload a spreadsheet</div>
+          <p class="small muted" style="margin-bottom:16px;">CSV or Excel with name, date and department. Columns are mapped automatically.</p>
+          <button class="btn btn-primary btn-sm" onclick="toast('Demo: 128 employees imported from CSV')">Choose file</button>
+        </div>
+        <div class="card card-pad">
+          <div class="eyebrow" style="margin-bottom:8px;">Option 2</div>
+          <div style="font-weight:650;margin-bottom:4px;">Sync your HR system</div>
+          <p class="small muted" style="margin-bottom:16px;">Personio, BambooHR, Hailey HR or Workday — dates stay in sync automatically.</p>
+          <button class="btn btn-ghost btn-sm" onclick="toast('Demo: connected to Hailey HR')">Connect</button>
+        </div>
+        <div class="card card-pad">
+          <div class="eyebrow" style="margin-bottom:8px;">Option 3</div>
+          <div style="font-weight:650;margin-bottom:4px;">Enrich from public sources</div>
+          <p class="small muted" style="margin-bottom:16px;">Optionally fill missing dates from public records, with employee consent.</p>
+          <span class="pill pill-gray">GDPR: opt-in only</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>People</h3>
+          <span class="pill pill-ok">128 tracked</span>
+          <div class="spacer"></div>
+          <div class="searchbox" style="width:220px;"><input placeholder="Filter people…"/></div>
+          <button class="btn btn-ghost btn-sm">Add person</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Name</th><th>Department</th><th>Occasion</th><th>Next date</th>
+            <th>Dietary</th><th>Preferences</th><th></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <p class="small muted" style="margin-top:14px;">Personal data is encrypted and used only to schedule celebrations. Employees can update preferences or opt out through a self-service link.</p>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('emp');
+document.getElementById('top').innerHTML = topbar('People &amp; dates',
+  '<button class="btn btn-primary btn-sm" onclick="toast(\'Demo: import started\')">Import team</button>');
+
+document.getElementById('rows').innerHTML = EMPLOYEES.concat(EMPLOYEES).slice(0,8).map((e) => {
+  const diet = e.diet.length ? e.diet.map(d=>`<span class="pill pill-warn">${d}</span>`).join(' ') : '<span class="muted small">—</span>';
+  const likes = e.likes.map(l=>`<span class="pill pill-gray">${l}</span>`).join(' ');
+  return `<tr>
+    <td><div class="row center" style="gap:10px;"><div class="avatar">${e.avatar}</div><div><div style="font-weight:600;">${e.name}</div><div class="small muted">${e.role}</div></div></div></td>
+    <td>${e.dept}</td>
+    <td><span class="pill ${e.type.includes('Birthday')?'pill-accent':'pill-info'}">${e.type}</span></td>
+    <td><b>${e.day} ${e.month}</b><div class="small muted">${e.in}</div></td>
+    <td>${diet}</td>
+    <td>${likes}</td>
+    <td><a href="order.html" class="btn btn-ghost btn-sm">Order</a></td>
+  </tr>`;
+}).join('');
+</script>
+</body>
+</html>

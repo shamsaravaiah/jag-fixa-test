@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Assistant — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+      <div class="ai-wrap">
+
+        <div>
+          <div class="card card-pad" style="margin-bottom:18px;">
+            <div class="eyebrow" style="margin-bottom:10px;">Assistant</div>
+            <h2 style="margin-bottom:8px;">Order a celebration in one sentence.</h2>
+            <p class="muted" style="margin-bottom:0;">Type or speak naturally. The assistant knows your team, their allergies and preferences, presents suitable cakes, asks for anything missing, and routes the order to your bakery.</p>
+          </div>
+
+          <div class="grid g-2">
+            <div class="card card-pad">
+              <div style="font-weight:650;margin-bottom:4px;">Knows your people</div>
+              <p class="small muted">“A cake for Nisha” already accounts for her date, nut allergy and favourites.</p>
+            </div>
+            <div class="card card-pad">
+              <div style="font-weight:650;margin-bottom:4px;">Asks what's missing</div>
+              <p class="small muted">Unsure? It asks occasion, headcount and budget, then recommends.</p>
+            </div>
+            <div class="card card-pad">
+              <div style="font-weight:650;margin-bottom:4px;">Voice or text</div>
+              <p class="small muted">Works hands-free. The same assistant bridges HR and the bakery.</p>
+            </div>
+            <div class="card card-pad">
+              <div style="font-weight:650;margin-bottom:4px;">Hands off to the bakery</div>
+              <p class="small muted">Confirm, and the brief is sent to the bakery's inbox.</p>
+            </div>
+          </div>
+
+          <div class="card card-pad" style="margin-top:18px;">
+            <div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:10px;">Try one of these</div>
+            <div class="chip-row">
+              <span class="suggestion" onclick="ask(this.textContent)">Order a cake for Nisha</span>
+              <span class="suggestion" onclick="ask(this.textContent)">Plan a team celebration for our Q2 win</span>
+              <span class="suggestion" onclick="ask(this.textContent)">Cake for Amina, 20 people, budget 800 kr</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-panel">
+          <div class="ai-head">
+            <div class="brand-mark">K</div>
+            <div><div class="a-name">Konfetti Assistant</div><div class="small"><span class="status-dot"></span> Online</div></div>
+            <div class="spacer"></div>
+            <button class="icon-btn" onclick="toast('Demo: voice mode')">Voice</button>
+          </div>
+          <div class="ai-body" id="chat"></div>
+          <div class="ai-input">
+            <input id="msg" placeholder="Message the assistant…" onkeydown="if(event.key==='Enter')ask()"/>
+            <button class="ai-send" onclick="ask()">Send</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('ai');
+document.getElementById('top').innerHTML = topbar('Assistant');
+
+const chat = document.getElementById('chat');
+function bubble(who, html){
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.innerHTML = html;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+function typing(cb){
+  const d = document.createElement('div');
+  d.className = 'msg ai'; d.textContent = '…';
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  setTimeout(()=>{ d.remove(); cb(); }, 650);
+}
+function miniCakes(ids){
+  return `<div class="mini-cakes">${ids.map(id=>{const c=cakeById(id);return `<div class="mc"><img src="${c.img}" alt="${c.name}"/><span>${c.name}</span></div>`;}).join('')}</div>`;
+}
+
+bubble('ai', "Hi Maria. I can help you order cakes and plan celebrations for your team. Who or what are we celebrating?");
+
+let flow = null;
+
+function reply(text){
+  const t = text.toLowerCase();
+  typing(()=>{
+    if(t.includes('nisha')){
+      flow = 'nisha';
+      bubble('ai', `<b>Nisha's birthday</b> is on <b>18 Jul</b> (in 6 days). Note — she has a <b>nut allergy</b> and prefers <b>berry, not too sweet</b>. From Glossy Cakes (all vegan, nut-free on request) her top matches are:
+        ${miniCakes(["c3","c4","c6"])}
+        Shall I set up the <b>Jordgubbstårta</b> for about 12 people?`);
+    } else if(t.includes('amina') || t.includes('vegan')){
+      bubble('ai', `For <b>Amina, 20 people, ~800 kr</b>: everything at Glossy Cakes is already vegan. Best fit is the <b>Vaniljtårta</b> (from 545 kr) scaled to 20, leaving room for a bouquet. Add a bouquet and send to the bakery?`);
+      flow = 'confirm';
+    } else if(t.includes('q2') || t.includes('team') || t.includes('celebration') || t.includes('win')){
+      bubble('ai', `Happy to help. A few quick questions:<br>• What is the <b>occasion</b> exactly?<br>• Roughly <b>how many people</b>?<br>• Any <b>budget</b> in mind?`);
+      flow = 'gather';
+    } else if(flow==='nisha' && (t.includes('yes')||t.includes('yeah')||t.includes('sure')||t.includes('jordgubb')||t.includes('ok'))){
+      bubble('ai', `Drafted: <b>Jordgubbstårta</b>, size 12, message “Grattis Nisha!”, nut-free flagged. Add a handwritten card for 49 kr?`);
+      flow = 'confirm';
+    } else if(flow==='confirm' && (t.includes('yes')||t.includes('add')||t.includes('send')||t.includes('sure')||t.includes('ok'))){
+      bubble('ai', `Prepared the full brief. I'll hand this to <b>Glossy Cakes</b> and come back once they confirm timing. You'll get an email and a note here.`);
+      setTimeout(()=>typing(()=>{
+        bubble('ai', `Sent to Glossy Cakes as order <b>KF-2042</b>. Would you like to review it in the order builder?`);
+        bubble('ai', `<a href="order.html" class="btn btn-ghost btn-sm">Open order builder</a>`);
+      }),900);
+      flow = null;
+    } else if(flow==='gather'){
+      bubble('ai', `Based on that I'd suggest the <b>Chokladtårta</b> as a larger cake, plus candles. Estimated ~690 kr. Shall I send it to the bakery?`);
+      flow = 'confirm';
+    } else {
+      bubble('ai', `Tell me the <b>person or occasion</b> and I'll present cakes that fit their preferences and allergies — for example, “Order a cake for Nisha”.`);
+    }
+  });
+}
+
+function ask(text){
+  const input = document.getElementById('msg');
+  const val = text || input.value.trim();
+  if(!val) return;
+  bubble('me', val);
+  input.value = '';
+  reply(val);
+}
+</script>
+</body>
+</html>

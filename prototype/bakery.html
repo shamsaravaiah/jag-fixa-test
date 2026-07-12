@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Order Inbox — Glossy Cakes — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+
+      <div class="banner" style="margin-bottom:22px;">
+        <div style="flex:1;">
+          <div class="b-title">Glossy Cakes workspace</div>
+          <div class="b-sub">Orders from all connected offices arrive here, ready for the kitchen and delivery.</div>
+        </div>
+        <span class="pill pill-gray">Connected to 3 offices</span>
+      </div>
+
+      <div class="grid g-4" style="margin-bottom:22px;">
+        <div class="card stat"><div class="s-top">New orders</div><div class="s-val">3</div><div class="s-sub">Need confirmation</div></div>
+        <div class="card stat"><div class="s-top">In production</div><div class="s-val">5</div><div class="s-sub">2 due today</div></div>
+        <div class="card stat"><div class="s-top">Out for delivery</div><div class="s-val">2</div><div class="s-sub">ETA before 11:00</div></div>
+        <div class="card stat"><div class="s-top">Revenue — MTD</div><div class="s-val">18 240 kr</div><div class="s-sub"><b>+22%</b> vs last month</div></div>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1.5fr 1fr; align-items:start;">
+        <div class="card">
+          <div class="card-head"><h3>Incoming orders</h3><div class="spacer"></div>
+            <span class="pill pill-accent">3 new</span></div>
+          <table>
+            <thead><tr><th>Order</th><th>Recipient</th><th>Office</th><th>Cake</th><th>Deliver</th><th>Status</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <div class="card-head"><h3>Order KF-2042</h3><div class="spacer"></div><span class="pill pill-accent"><span class="dotp"></span> New</span></div>
+          <img id="detailImg" alt="cake" style="width:100%;height:180px;object-fit:cover;"/>
+          <div class="card-pad">
+            <div style="font-weight:650;font-size:15px;">Jordgubbstårta · size 12</div>
+            <div class="small muted" style="margin-bottom:12px;">For Nisha Patel · Birthday · Northwind AB</div>
+            <div class="summary-row"><span class="muted">Message</span><span>“Grattis Nisha!”</span></div>
+            <div class="summary-row"><span class="muted">Theme colour</span><span>Berry</span></div>
+            <div class="summary-row"><span class="muted">Add-ons</span><span>Handwritten card</span></div>
+            <div class="summary-row"><span class="muted">Deliver</span><span>18 Jul · before 11:00</span></div>
+            <div class="summary-row"><span class="muted">Address</span><span>Sveavägen 12, Stockholm</span></div>
+            <div class="banner" style="margin:12px 0;border-left-color:var(--warn);padding:10px 12px;">
+              <div class="small"><b>Allergy:</b> nut-free — prepare in nut-free line</div>
+            </div>
+            <div class="summary-row total"><span>Order total</span><span>634 kr</span></div>
+            <div class="row" style="gap:10px;margin-top:14px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="toast('Order KF-2042 accepted — In production')">Accept &amp; start</button>
+              <button class="btn btn-ghost" onclick="toast('Demo: message sent to HR')">Message HR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('bakery');
+document.getElementById('top').innerHTML = topbar('Glossy Cakes — Order inbox',
+  '<button class="btn btn-ghost btn-sm">Kitchen settings</button>');
+document.getElementById('detailImg').src = cakeById('c3').img;
+
+const statusPill = (s) => {
+  const map = { "New":"pill-accent", "In production":"pill-warn", "Out for delivery":"pill-info", "Delivered":"pill-ok" };
+  return `<span class="pill ${map[s]}"><span class="dotp"></span>${s}</span>`;
+};
+const NEW = { id:"KF-2042", emp:"Nisha Patel", company:"Northwind AB", cake:"Jordgubbstårta", date:"18 Jul", status:"New", total:634 };
+document.getElementById('rows').innerHTML = [NEW].concat(ORDERS).map(o=>`
+  <tr>
+    <td><b>${o.id}</b></td>
+    <td>${o.emp}</td>
+    <td>${o.company}</td>
+    <td>${o.cake}</td>
+    <td>${o.date}</td>
+    <td>${statusPill(o.status)}</td>
+    <td><button class="btn btn-ghost btn-sm">View</button></td>
+  </tr>`).join('');
+</script>
+</body>
+</html>

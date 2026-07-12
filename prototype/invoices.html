@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Invoicing — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+
+      <div class="grid g-4" style="margin-bottom:22px;">
+        <div class="card stat"><div class="s-top">Collected — MTD</div><div class="s-val">12 550 kr</div></div>
+        <div class="card stat"><div class="s-top">Outstanding</div><div class="s-val">4 874 kr</div></div>
+        <div class="card stat"><div class="s-top">Open invoices</div><div class="s-val">2</div></div>
+        <div class="card stat"><div class="s-top">Billed offices</div><div class="s-val">3</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Invoices</h3>
+          <div class="spacer"></div>
+          <div class="chip-row">
+            <span class="chip on">All</span><span class="chip">Open</span><span class="chip">Paid</span><span class="chip">Overdue</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="toast('Demo: invoice generated and emailed')">New invoice</button>
+        </div>
+        <table>
+          <thead><tr><th>Invoice</th><th>Office</th><th>Period</th><th>Orders</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:22px;align-items:start;">
+        <div class="card card-pad">
+          <div class="row between center" style="margin-bottom:20px;">
+            <div class="brand"><span class="brand-mark">K</span><span class="brand-name">Konfetti</span></div>
+            <div style="text-align:right;"><div style="font-weight:700;font-size:17px;">INV-0098</div><span class="pill pill-warn">Open</span></div>
+          </div>
+          <div class="row between" style="margin-bottom:20px;">
+            <div class="small"><div class="muted">Billed to</div><b>Northwind AB</b><div>Sveavägen 12, Stockholm</div><div>Org.nr 556123-4567</div></div>
+            <div class="small" style="text-align:right;"><div class="muted">Period</div><b>July 2026</b><div class="muted" style="margin-top:6px;">Due</div><b>31 Jul 2026</b></div>
+          </div>
+          <table style="margin-bottom:14px;">
+            <thead><tr><th>Celebration</th><th>Cake</th><th style="text-align:right;">Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Nisha — Birthday</td><td>Jordgubbstårta</td><td style="text-align:right;">634 kr</td></tr>
+              <tr><td>Sales Q2 win</td><td>Chokladtårta</td><td style="text-align:right;">550 kr</td></tr>
+              <tr><td>Erik — Anniversary</td><td>Prinsesstårta</td><td style="text-align:right;">604 kr</td></tr>
+              <tr><td colspan="3" class="muted small">+ 3 more celebrations</td></tr>
+            </tbody>
+          </table>
+          <div class="summary-row"><span class="muted">Subtotal</span><span>3 115 kr</span></div>
+          <div class="summary-row"><span class="muted">VAT (25%)</span><span>779 kr</span></div>
+          <div class="summary-row total"><span>Total due</span><span>3 894 kr</span></div>
+          <div class="row" style="gap:10px;margin-top:16px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="toast('Demo: invoice PDF downloaded')">Download PDF</button>
+            <button class="btn btn-ghost" onclick="toast('Demo: reminder sent')">Send reminder</button>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <h3 style="margin-bottom:14px;">How Konfetti earns</h3>
+          <div class="summary-row"><span>Per-seat subscription from offices</span><span class="pill pill-ok">recurring</span></div>
+          <hr class="hr-soft"/>
+          <div class="summary-row"><span>Commission on each cake order</span><span class="pill pill-ok">8–12%</span></div>
+          <hr class="hr-soft"/>
+          <div class="summary-row"><span>Add-ons — flowers, cards, candles</span><span class="pill pill-ok">margin</span></div>
+          <hr class="hr-soft"/>
+          <div class="summary-row"><span>Bakery marketplace listing</span><span class="pill pill-gray">roadmap</span></div>
+          <p class="small muted" style="margin-top:14px;">Offices are billed monthly; bakeries are paid out automatically after delivery, net of commission.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('inv');
+document.getElementById('top').innerHTML = topbar('Invoicing');
+
+const statusPill = (s) => {
+  const map = { "Open":"pill-warn", "Paid":"pill-ok", "Overdue":"pill-accent" };
+  return `<span class="pill ${map[s]}">${s}</span>`;
+};
+document.getElementById('rows').innerHTML = INVOICES.map(v=>`
+  <tr>
+    <td><b>${v.id}</b></td><td>${v.company}</td><td>${v.period}</td><td>${v.orders}</td>
+    <td><b>${money(v.amount)}</b></td><td>${v.due}</td><td>${statusPill(v.status)}</td>
+    <td><button class="btn btn-ghost btn-sm">Open</button></td>
+  </tr>`).join('');
+</script>
+</body>
+</html>

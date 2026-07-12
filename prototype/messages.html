@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Messages — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+      <div class="card" style="overflow:hidden;padding:0;">
+        <div class="inbox">
+          <div class="thread-list" id="threadList"></div>
+          <div class="reader">
+            <div class="reader-head" id="readerHead"></div>
+            <div class="reader-body" id="readerBody"></div>
+            <div class="reader-compose">
+              <textarea id="composer" placeholder="Reply to the bakery…"></textarea>
+              <button class="btn btn-primary" onclick="sendReply()">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:12px;">Every reminder, order confirmation and question between HR and the bakery lives in one thread.</p>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('msg');
+document.getElementById('top').innerHTML = topbar('Messages');
+
+const CAKE_IMG = cakeById('c3').img;
+
+const THREADS = [
+  {
+    id: 0, unread: true, from: 'Konfetti Reminder', tag:'automated',
+    sub: "Time to order — Nisha's birthday in 3 weeks", time: '3 weeks ago',
+    prev: "Nisha Patel's birthday is coming up on 18 Jul…", channel:false,
+    mails: [{
+      name:'Konfetti · Automated reminder', meta:'to maria@northwind.se', time:'27 Jun, 08:00',
+      body:`<h4>Nisha's birthday is coming up</h4>
+        <p>Hi Maria,</p>
+        <p><b>Nisha Patel</b> (Product Designer) has a birthday on <b>Friday 18 July</b> — about 3 weeks away, a good time to place an order.</p>
+        <div class="order-chip-card">
+          <img src="${CAKE_IMG}" alt="cake"/>
+          <div><b>Preferences:</b> berry, not too sweet · <span style="color:var(--warn);">nut allergy</span><br>
+          <span class="muted small">Favourites: Jordgubbstårta, Vaniljtårta</span></div>
+        </div>
+        <p style="margin-top:14px;"><a href="order.html" class="btn btn-primary btn-sm">Order cake</a>
+        &nbsp;<a href="#" class="btn btn-ghost btn-sm">Snooze reminder</a></p>`
+    }]
+  },
+  {
+    id: 1, unread: true, from: 'Glossy Cakes', tag:'channel',
+    sub: 'Order KF-2042 confirmed', time: '2h ago',
+    prev: "Confirmed for 18 July, delivery ~10:30…", channel:true,
+    mails: [
+      { name:'You · Northwind HR', meta:'to Glossy Cakes', time:'Today, 09:14', side:'me',
+        body:`<p>Hi. Just placed order <b>KF-2042</b> — Jordgubbstårta (size 12) for Nisha's birthday on 18 Jul. Please note the <b>nut-free</b> requirement. Delivery before 11:00.</p>
+          <div class="order-chip-card"><img src="${CAKE_IMG}" alt="cake"/><div><b>KF-2042 · Jordgubbstårta</b><br><span class="muted small">Size 12 · “Grattis Nisha!” · 634 kr</span></div></div>` },
+      { name:'Glossy Cakes', meta:'Anders, Head Baker', time:'Today, 11:02',
+        body:`<p>Hi Maria — confirmed for <b>18 July, delivery ~10:30</b>. We'll prepare it in our nut-free line. Would you like extra fresh strawberries on top as a finishing touch, at no charge?</p>` }
+    ]
+  },
+  {
+    id: 2, unread: false, from: 'Glossy Cakes', tag:'channel',
+    sub: 'Order KF-2039 is out for delivery', time: 'Yesterday',
+    prev: "Erik's Prinsesstårta is on its way…", channel:true,
+    mails: [
+      { name:'Glossy Cakes', meta:'Delivery update', time:'Yesterday, 09:30',
+        body:`<p>Good morning. Order <b>KF-2039</b> (Prinsesstårta for Erik's anniversary) is <b>out for delivery</b> and will arrive before 11:00.</p>` },
+      { name:'You · Northwind HR', meta:'', time:'Yesterday, 09:41', side:'me',
+        body:`<p>Perfect, thank you. The team is looking forward to it.</p>` }
+    ]
+  }
+];
+
+let current = 0;
+
+function renderList(){
+  document.getElementById('threadList').innerHTML = THREADS.map(t=>`
+    <div class="thread ${t.id===current?'on':''}" onclick="openThread(${t.id})">
+      <div style="min-width:0;flex:1;">
+        <div class="t-top"><span class="t-from">${t.from}</span>
+          ${t.tag==='channel'?'<span class="pill pill-gray" style="padding:1px 6px;font-size:10px;">channel</span>':'<span class="pill pill-gray" style="padding:1px 6px;font-size:10px;">auto</span>'}
+          <span class="t-time">${t.time}</span></div>
+        <div class="t-sub">${t.sub}</div>
+        <div class="t-prev">${t.prev}</div>
+      </div>
+      ${t.unread?'<span class="unread-dot"></span>':''}
+    </div>`).join('');
+}
+
+function openThread(id){
+  current = id;
+  THREADS[id].unread = false;
+  const t = THREADS[id];
+  document.getElementById('readerHead').innerHTML = `
+    <h3 style="font-size:16px;">${t.sub}</h3>
+    <div class="small muted" style="margin-top:3px;">${t.channel?'Communication channel · Northwind HR and '+t.from : 'Automated notification'}</div>`;
+  document.getElementById('readerBody').innerHTML = t.mails.map(m=>`
+    <div class="mail">
+      <div class="mail-top">
+        <div class="avatar" style="${m.side==='me'?'':'background:var(--info-tint);color:var(--info);'}">${m.side==='me'?'MC':'GC'}</div>
+        <div><div class="m-name">${m.name}</div><div class="m-meta">${m.meta}</div></div>
+        <div class="spacer" style="flex:1;"></div>
+        <div class="m-meta">${m.time}</div>
+      </div>
+      <div class="mail-content">${m.body}</div>
+    </div>`).join('');
+  const composer = document.getElementById('composer');
+  composer.placeholder = t.channel ? 'Reply to '+t.from+'…' : 'This is an automated reminder — reply to reach the bakery.';
+  renderList();
+}
+
+function sendReply(){
+  const c = document.getElementById('composer');
+  if(!c.value.trim()) return;
+  THREADS[current].mails.push({ name:'You · Northwind HR', meta:'', time:'Just now', side:'me',
+    body:`<p>${c.value.replace(/</g,'&lt;')}</p>` });
+  c.value='';
+  openThread(current);
+  toast('Message sent to the bakery');
+  document.getElementById('readerBody').scrollTop = 99999;
+}
+
+renderList();
+openThread(0);
+</script>
+</body>
+</html>

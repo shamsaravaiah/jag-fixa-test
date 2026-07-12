@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+
+      <div class="banner" style="margin-bottom:22px;">
+        <div style="flex:1;">
+          <div class="b-title">Nisha Patel's birthday is in 6 days</div>
+          <div class="b-sub">A reminder was sent 3 weeks ago. Preferences: berry, not too sweet · nut allergy.</div>
+        </div>
+        <a href="order.html" class="btn btn-primary">Order cake</a>
+        <a href="messages.html" class="btn btn-ghost">View email</a>
+      </div>
+
+      <div class="grid g-4">
+        <div class="card stat">
+          <div class="s-top">Upcoming — 30 days</div>
+          <div class="s-val">7</div><div class="s-sub">3 need an order placed</div>
+        </div>
+        <div class="card stat">
+          <div class="s-top">People tracked</div>
+          <div class="s-val">128</div><div class="s-sub">Across 4 departments</div>
+        </div>
+        <div class="card stat">
+          <div class="s-top">Orders this year</div>
+          <div class="s-val">64</div><div class="s-sub"><b>99%</b> delivered on time</div>
+        </div>
+        <div class="card stat">
+          <div class="s-top">Team satisfaction</div>
+          <div class="s-val">4.8<span style="font-size:15px;color:var(--muted);font-weight:500;"> / 5</span></div><div class="s-sub">Post-celebration surveys</div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1.6fr 1fr; margin-top:22px; align-items:start;">
+        <div class="card">
+          <div class="card-head">
+            <h3>Upcoming celebrations</h3>
+            <div class="spacer"></div>
+            <span class="small muted">Hover a person for preferences</span>
+          </div>
+          <div id="timeline"></div>
+        </div>
+
+        <div class="grid" style="gap:16px;">
+          <div class="card">
+            <div class="card-head"><h3>Tasks</h3></div>
+            <div class="card-pad" style="display:flex;flex-direction:column;gap:12px;">
+              <label class="row center" style="gap:10px;"><input type="checkbox"/> <span>Order cake for <b>Nisha Patel</b> (6 days)</span></label>
+              <label class="row center" style="gap:10px;"><input type="checkbox"/> <span>Approve <b>Erik's</b> anniversary cake</span></label>
+              <label class="row center" style="gap:10px;"><input type="checkbox" checked/> <span class="muted" style="text-decoration:line-through;">Import Sales team dates</span></label>
+              <label class="row center" style="gap:10px;"><input type="checkbox"/> <span>Review July invoice</span></label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-pad">
+              <div class="eyebrow" style="margin-bottom:8px;">Assistant</div>
+              <p class="small muted" style="margin-bottom:16px;">Order in plain language — e.g. “Order a cake for Amina, 20 people, budget 800 kr.”</p>
+              <a href="assistant.html" class="btn btn-ghost btn-block">Open assistant</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('dash');
+document.getElementById('top').innerHTML = topbar('Dashboard',
+  '<a href="order.html" class="btn btn-primary btn-sm">New order</a>');
+
+document.getElementById('timeline').innerHTML = EMPLOYEES.map(e => {
+  const cakes = e.favCakes.map(cakeById);
+  const diet = e.diet.length
+    ? e.diet.map(d=>`<span class="pill pill-warn">${d}</span>`).join('')
+    : '<span class="pill pill-gray">No restrictions</span>';
+  const likes = e.likes.map(l=>`<span class="pill pill-gray">${l}</span>`).join('');
+  return `
+  <div class="tl-item" onclick="location.href='order.html'">
+    <div class="tl-date"><div class="d">${e.day}</div><div class="m">${e.month}</div></div>
+    <div class="tl-sep"></div>
+    <div class="tl-emp">
+      <div class="avatar">${e.avatar}</div>
+      <div>
+        <div class="n">${e.name}</div>
+        <div class="r">${e.type} · ${e.role}</div>
+      </div>
+    </div>
+    <span class="pill ${e.type.includes('Birthday')?'pill-accent':'pill-info'}">${e.type.includes('Birthday')?'Birthday':'Anniversary'}</span>
+    <span class="countdown">${e.in}</span>
+    <div class="pref-pop">
+      <h4>${e.name.split(' ')[0]}'s preferences</h4>
+      <div class="pref-row">${diet}</div>
+      <div class="pref-row">${likes}</div>
+      <div class="small muted" style="margin-bottom:8px;">Favourite cakes</div>
+      <div class="pref-cakes">
+        ${cakes.map(c=>`<div class="pc"><img src="${c.img}" alt="${c.name}"/><span>${c.name}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}).join('');
+</script>
+</body>
+</html>

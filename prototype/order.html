@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New Order — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+
+      <div id="stepper" class="stepper"></div>
+
+      <div class="grid" style="grid-template-columns: 1fr 320px; align-items:start;">
+        <div id="stepArea"></div>
+
+        <div class="card" style="position:sticky; top:82px;">
+          <div class="card-head"><h3>Order summary</h3></div>
+          <div class="card-pad">
+            <div class="row center" style="gap:10px;margin-bottom:14px;">
+              <div class="avatar">NP</div>
+              <div><div style="font-weight:600;">Nisha Patel</div><div class="small muted">Birthday · 18 Jul</div></div>
+            </div>
+            <hr class="hr-soft"/>
+            <div id="sumLines"></div>
+            <div id="sumTotal"></div>
+            <a href="#" id="mainCta" class="btn btn-primary btn-block btn-lg" style="margin-top:16px;">Continue</a>
+            <p class="small muted" style="text-align:center;margin-top:10px;">Sends to Glossy Cakes</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('order');
+document.getElementById('top').innerHTML = topbar('New order — Nisha Patel');
+
+const STEPS = ["Occasion","Cake","Design","Add-ons","Review"];
+let step = 0;
+
+const state = {
+  occasion: "Birthday", people: 12, budget: 700,
+  cakeId: "c3", size: "12 people", color: "#7c2d48", colorName: "Berry",
+  text: "Grattis Nisha!", addons: {a2:true},
+};
+
+function renderStepper(){
+  document.getElementById('stepper').innerHTML = STEPS.map((s,i)=>{
+    const cls = i===step?'active':(i<step?'done':'');
+    const sep = i<STEPS.length-1?'<div class="step-sep"></div>':'';
+    return `<div class="step ${cls}"><span class="num">${i<step?'✓':i+1}</span>${s}</div>${sep}`;
+  }).join('');
+}
+
+function summary(){
+  const c = cakeById(state.cakeId);
+  const addonList = ADDONS.filter(a=>state.addons[a.id]);
+  const addonTotal = addonList.reduce((s,a)=>s+a.price,0);
+  const total = (c?c.price:0) + addonTotal;
+  document.getElementById('sumLines').innerHTML = `
+    <div class="summary-row"><span>${c?c.name:'No cake selected'}</span><span>${c?money(c.price):'—'}</span></div>
+    <div class="summary-row"><span class="muted">Size · ${state.size}</span><span></span></div>
+    ${addonList.map(a=>`<div class="summary-row"><span>${a.name}</span><span>${money(a.price)}</span></div>`).join('')}
+  `;
+  document.getElementById('sumTotal').innerHTML = `<div class="summary-row total"><span>Total</span><span>${money(total)}</span></div>`;
+}
+
+function render(){
+  renderStepper();
+  const area = document.getElementById('stepArea');
+  const cta = document.getElementById('mainCta');
+  cta.textContent = step===STEPS.length-1 ? 'Send to bakery' : 'Continue';
+
+  if(step===0){
+    area.innerHTML = `
+    <div class="card card-pad">
+      <h3 style="margin-bottom:4px;">What are we celebrating?</h3>
+      <p class="small muted" style="margin-bottom:20px;">Pre-filled from Nisha's profile — adjust anything.</p>
+      <div class="chip-row" style="margin-bottom:22px;">
+        ${["Birthday","Work Anniversary","Team Win","Farewell","Welcome"].map(o=>
+          `<div class="chip ${state.occasion===o?'on':''}" onclick="state.occasion='${o}';render()">${o}</div>`).join('')}
+      </div>
+      <div class="row" style="gap:16px;">
+        <label class="field" style="flex:1;"><span class="lbl">Number of people</span>
+          <input class="input" type="number" value="${state.people}" oninput="state.people=+this.value"/></label>
+        <label class="field" style="flex:1;"><span class="lbl">Budget (kr)</span>
+          <input class="input" type="number" value="${state.budget}" oninput="state.budget=+this.value"/></label>
+        <label class="field" style="flex:1;"><span class="lbl">Deliver on</span>
+          <input class="input" type="date" value="2026-07-18"/></label>
+      </div>
+      <div class="banner" style="margin-top:6px;">
+        <div><div class="eyebrow" style="margin-bottom:4px;">Assistant</div>
+        <div class="small">Nisha has a <b>nut allergy</b> and prefers <b>berry, not too sweet</b>. Only suitable options will be shown next.</div></div>
+      </div>
+    </div>`;
+  }
+
+  if(step===1){
+    area.innerHTML = `
+    <div class="card card-pad">
+      <div class="row center between" style="margin-bottom:6px;">
+        <h3>Choose a cake — Glossy Cakes</h3>
+        <span class="pill pill-ok">Nut-free on request</span>
+      </div>
+      <p class="small muted" style="margin-bottom:20px;">Marked “Favourite” are Nisha's preferred cakes. All items are vegan and lactose-free.</p>
+      <div class="cake-grid">
+        ${CAKES.filter(c=>['tartor','foto','dessert'].includes(c.cat)).map(c=>{
+          const fav = ["c3","c4"].includes(c.id);
+          return `<div class="cake-card ${state.cakeId===c.id?'sel':''}" onclick="state.cakeId='${c.id}';render()">
+            ${fav?'<span class="fav-tag pill pill-accent">Favourite</span>':''}
+            <span class="sel-check">✓</span>
+            <div class="cake-thumb"><img src="${c.img}" alt="${c.name}" loading="lazy"/></div>
+            <div class="cake-body">
+              <div class="cn">${c.name}</div>
+              <div class="cd">${c.desc}</div>
+              <div class="cf"><span class="price">från ${money(c.price)}</span>
+                <span class="pill pill-gray">${c.tags[0]}</span></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  if(step===2){
+    const c = cakeById(state.cakeId);
+    const colors = [["#7c2d48","Berry"],["#33506e","Blue"],["#2f7d5b","Green"],["#9a6a12","Gold"],["#c14b6e","Pink"],["#1b1b1f","Charcoal"]];
+    area.innerHTML = `
+    <div class="card card-pad">
+      <h3 style="margin-bottom:18px;">Design the cake</h3>
+      <div class="designer">
+        <div class="cake-preview">
+          <img src="${c.img}" class="pv-img" alt="${c.name}"/>
+          <div class="pv-cap">
+            <div class="pv-msg" id="pvMsg">${state.text||'Your message'}</div>
+            <div class="pv-meta">${c.name} · ${state.size} · <span id="pvColor">${state.colorName}</span> theme</div>
+          </div>
+        </div>
+        <div>
+          <label class="field"><span class="lbl">Size</span>
+            <div class="chip-row">
+              ${["6 people","12 people","20 people","Sheet · 40"].map(s=>
+                `<div class="chip ${state.size===s?'on':''}" onclick="state.size='${s}';render()">${s}</div>`).join('')}
+            </div>
+          </label>
+          <label class="field"><span class="lbl">Theme colour</span>
+            <div class="swatches">
+              ${colors.map(([col,nm])=>`<div class="swatch ${state.color===col?'on':''}" style="background:${col}" title="${nm}" onclick="state.color='${col}';state.colorName='${nm}';render()"></div>`).join('')}
+            </div>
+          </label>
+          <label class="field"><span class="lbl">Message on cake</span>
+            <input class="input" value="${state.text}" oninput="state.text=this.value;document.getElementById('pvMsg').textContent=this.value||'Your message'"/></label>
+          <label class="field"><span class="lbl">Upload a photo or logo (optional)</span>
+            <div class="dropzone" onclick="toast('Demo: image uploaded')">Drop an image here, or click to upload — printed as an edible topper</div>
+          </label>
+          <label class="field"><span class="lbl">Note to bakery</span>
+            <textarea class="input" placeholder="Any special requests">Nut-free preparation, please — she has an allergy.</textarea></label>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if(step===3){
+    area.innerHTML = `
+    <div class="card card-pad">
+      <h3 style="margin-bottom:4px;">Add-ons</h3>
+      <p class="small muted" style="margin-bottom:20px;">Optional extras from Glossy Cakes, delivered together with the cake.</p>
+      <div class="grid" style="gap:12px;">
+        ${ADDONS.map(a=>`
+          <div class="addon">
+            ${a.img?`<img class="a-thumb" src="${a.img}" alt="${a.name}"/>`:`<div class="a-thumb ph">${a.name.split(' ')[0]}</div>`}
+            <div><div style="font-weight:600;">${a.name}</div><div class="small muted">${a.desc}</div></div>
+            <div class="spacer"></div>
+            <b style="margin-right:10px;">${money(a.price)}</b>
+            <button class="btn ${state.addons[a.id]?'btn-primary':'btn-ghost'} btn-sm"
+              onclick="state.addons['${a.id}']=!state.addons['${a.id}'];render()">
+              ${state.addons[a.id]?'Added':'Add'}</button>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if(step===4){
+    const c = cakeById(state.cakeId);
+    const addonList = ADDONS.filter(a=>state.addons[a.id]);
+    area.innerHTML = `
+    <div class="card card-pad">
+      <h3 style="margin-bottom:18px;">Review &amp; send</h3>
+      <div class="grid g-2" style="gap:16px;">
+        <div class="card" style="overflow:hidden;">
+          <img src="${c.img}" alt="${c.name}" style="width:100%;height:170px;object-fit:cover;"/>
+          <div class="card-pad">
+            <div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:8px;">Cake</div>
+            <div style="font-weight:650;">${c.name} · ${state.size}</div>
+            <div class="small muted" style="margin-top:4px;">Message: “${state.text}” · ${state.colorName} theme</div>
+            <div class="small muted">Nut-free preparation requested</div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:8px;">Celebration</div>
+          <div><b>${state.occasion}</b> for <b>Nisha Patel</b></div>
+          <div class="small muted">18 Jul 2026 · ${state.people} people · budget ${money(state.budget)}</div>
+          <hr class="hr-soft"/>
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:8px;">Add-ons</div>
+          ${addonList.length?addonList.map(a=>`<div>${a.name}</div>`).join(''):'<div class="muted small">None</div>'}
+          <hr class="hr-soft"/>
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:8px;">Delivery</div>
+          <div>Northwind AB · Reception</div>
+          <div class="small muted">Sveavägen 12, Stockholm · before 11:00</div>
+        </div>
+      </div>
+      <div class="banner" style="margin-top:16px;border-left-color:var(--ok);">
+        <div class="small">On send, this becomes order <b>KF-2042</b> in Glossy Cakes' inbox and is added to Northwind's monthly invoice.</div>
+      </div>
+    </div>`;
+  }
+
+  summary();
+}
+
+document.getElementById('mainCta').addEventListener('click', (ev)=>{
+  ev.preventDefault();
+  if(step < STEPS.length-1){ step++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else {
+    toast('Order KF-2042 sent to Glossy Cakes');
+    setTimeout(()=>location.href='bakery.html', 1300);
+  }
+});
+
+render();
+</script>
+</body>
+</html>

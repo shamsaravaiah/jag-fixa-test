@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Konfetti — Celebration platform for modern workplaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="landing">
+  <div class="lp-nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">K</span>
+      <span class="brand-name">Konfetti</span>
+    </a>
+    <div class="spacer"></div>
+    <div class="lp-links">
+      <a href="#how">How it works</a>
+      <a href="#cakes">Cakes</a>
+      <a href="bakery.html">For bakeries</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Get started</a>
+    </div>
+  </div>
+
+  <div class="lp-hero">
+    <div>
+      <span class="eyebrow">Employee recognition, automated</span>
+      <h1 style="margin-top:14px;">Never miss a moment <span class="hl">worth celebrating.</span></h1>
+      <p class="sub">Konfetti tracks every birthday, work anniversary and milestone across your team, then makes ordering the perfect cake from a trusted local bakery effortless — with an assistant that already knows each person's preferences.</p>
+      <div class="row center" style="gap:12px;">
+        <a href="dashboard.html" class="btn btn-primary btn-lg">Enter demo workspace</a>
+        <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
+      </div>
+      <div class="lp-meta">
+        <span><span class="tick">✓</span> GDPR-compliant</span>
+        <span><span class="tick">✓</span> Local Swedish bakeries</span>
+        <span><span class="tick">✓</span> Onboards in a day</span>
+      </div>
+      <div class="social">
+        <div class="avatars">
+          <div class="avatar">MC</div><div class="avatar" style="background:var(--info-tint);color:var(--info);">EL</div>
+          <div class="avatar" style="background:var(--ok-tint);color:var(--ok);">AY</div><div class="avatar" style="background:var(--warn-tint);color:var(--warn);">JB</div>
+        </div>
+        <div class="s-text"><span class="stars">★★★★★</span><br><b>4.8/5</b> from HR teams celebrating 12,000+ moments</div>
+      </div>
+    </div>
+
+    <div class="auth-stage">
+      <div class="float-card float-1" id="float1"></div>
+      <div class="float-card float-2" id="float2"></div>
+      <div class="auth-card">
+        <div class="ac-head">
+          <h3>Welcome to Konfetti</h3>
+          <p>Log in or register your office in seconds</p>
+        </div>
+        <div class="tabs">
+          <button class="on" id="tab-login" onclick="switchTab('login')">Log in</button>
+          <button id="tab-reg" onclick="switchTab('reg')">Register office</button>
+        </div>
+
+        <div id="pane-login">
+          <label class="field"><span class="lbl">Work email</span>
+            <input class="input" value="maria@northwind.se" /></label>
+          <label class="field"><span class="lbl">Password</span>
+            <input class="input" type="password" value="demo1234" /></label>
+          <a href="dashboard.html" class="btn btn-primary btn-block btn-lg">Log in</a>
+          <p class="small muted" style="text-align:center;margin-top:14px;">Demo account — select log in to continue.</p>
+        </div>
+
+        <div id="pane-reg" style="display:none;">
+          <div class="row" style="gap:12px;">
+            <label class="field" style="flex:1;"><span class="lbl">Your name</span>
+              <input class="input" placeholder="Maria Chen" /></label>
+            <label class="field" style="flex:1;"><span class="lbl">Role</span>
+              <input class="input" placeholder="HR Manager" /></label>
+          </div>
+          <label class="field"><span class="lbl">Company</span>
+            <input class="input" placeholder="Northwind AB" /></label>
+          <label class="field"><span class="lbl">Work email</span>
+            <input class="input" placeholder="you@company.se" /></label>
+          <a href="dashboard.html" class="btn btn-primary btn-block btn-lg">Create workspace</a>
+          <p class="small muted" style="text-align:center;margin-top:14px;">You'll import your team in the next step.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="logo-strip">
+    <span class="lbl">Trusted by teams at</span>
+    <span class="co">Northwind</span><span class="co">Volta&nbsp;Labs</span><span class="co">Hedvig</span><span class="co">Kvadrat</span><span class="co">Bricks</span>
+  </div>
+
+  <div class="lp-section alt" id="how">
+    <div class="lp-inner">
+      <div class="lp-sec-head">
+        <h2>Celebrations on autopilot</h2>
+        <p>Set it up once. Konfetti handles the remembering, reminding and ordering — you just approve.</p>
+      </div>
+      <div class="how">
+        <div class="how-step">
+          <div class="hn">1</div>
+          <h3>Add your team &amp; dates</h3>
+          <p>Import a spreadsheet or sync your HR system. Add allergies and cake preferences per person.</p>
+        </div>
+        <div class="how-step">
+          <div class="hn">2</div>
+          <h3>Get a timely reminder</h3>
+          <p>Three weeks before each milestone, you get an email nudging you to order — with suggestions that fit.</p>
+        </div>
+        <div class="how-step">
+          <div class="hn">3</div>
+          <h3>Order &amp; we deliver</h3>
+          <p>Pick and customise a cake in a few clicks. It goes straight to the bakery and arrives at the office.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-section" id="cakes">
+    <div class="lp-sec-head">
+      <h2>Beautiful cakes from local bakeries</h2>
+      <p>Every cake is vegan, lactose-free and fully customisable — from partners like Glossy Cakes in Stockholm.</p>
+    </div>
+    <div class="showcase" id="showcase"></div>
+    <div style="text-align:center;margin-top:30px;">
+      <a href="catalog.html" class="btn btn-ghost btn-lg">Browse the full catalog</a>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="cta-band">
+      <h2>Make everyone feel remembered.</h2>
+      <p>Join the HR teams making recognition effortless. Set up your workspace in under a day.</p>
+      <a href="dashboard.html" class="btn btn-dark btn-lg">Enter demo workspace</a>
+    </div>
+  </div>
+
+  <div class="lp-footer">
+    <a class="brand" href="index.html"><span class="brand-mark">K</span><span class="brand-name">Konfetti</span></a>
+    <div class="spacer"></div>
+    <div class="f-links">
+      <a href="#">Product</a><a href="#">Pricing</a><a href="bakery.html">For bakeries</a><a href="#">Privacy</a>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function switchTab(which){
+  const login = which === 'login';
+  document.getElementById('pane-login').style.display = login ? 'block':'none';
+  document.getElementById('pane-reg').style.display = login ? 'none':'block';
+  document.getElementById('tab-login').classList.toggle('on', login);
+  document.getElementById('tab-reg').classList.toggle('on', !login);
+}
+
+// Floating hero photos
+const f1 = cakeById('c3'), f2 = cakeById('c1');
+document.getElementById('float1').innerHTML =
+  `<img src="${f1.img}" alt="${f1.name}"/><div class="fc-cap">${f1.name}<small>from ${money(f1.price)}</small></div>`;
+document.getElementById('float2').innerHTML =
+  `<img src="${f2.img}" alt="${f2.name}"/><div class="fc-cap">${f2.name}<small>from ${money(f2.price)}</small></div>`;
+
+// Cake showcase
+document.getElementById('showcase').innerHTML =
+  CAKES.filter(c=>c.popular).slice(0,4).map(c=>`
+    <div class="sc-card">
+      <img src="${c.img}" alt="${c.name}" loading="lazy"/>
+      <div class="sc-b"><span class="n">${c.name}</span><span class="p">${money(c.price)}</span></div>
+    </div>`).join('');
+</script>
+</body>
+</html>

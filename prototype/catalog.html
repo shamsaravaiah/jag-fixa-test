@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cake Catalog — Konfetti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+  <div id="side"></div>
+  <div class="main">
+    <div id="top"></div>
+    <div class="content">
+
+      <div class="card card-pad" style="margin-bottom:22px;">
+        <div class="row center" style="gap:16px;">
+          <div style="flex:1;">
+            <div class="row center" style="gap:10px;">
+              <h2 style="font-size:19px;" id="bkname">Glossy Cakes</h2>
+              <span class="pill pill-ok">Vegan &amp; lactose-free</span>
+            </div>
+            <div class="small muted" id="bkaddr" style="margin-top:4px;">Kristinebergs Slottsväg 1, Stockholm</div>
+          </div>
+          <a href="order.html" class="btn btn-primary">Start an order</a>
+        </div>
+      </div>
+
+      <div class="chip-row" id="cats" style="margin-bottom:22px;"></div>
+
+      <div class="cake-grid" id="grid"></div>
+
+      <p class="small muted" style="margin-top:20px;">Prices shown are starting prices. Every cake is customisable — size, flavour, colour, edible photo or logo, and message — on the order step. Allergy-friendly options available on request.</p>
+
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="modal-bg">
+  <div class="card" style="max-width:760px;width:100%;overflow:hidden;" onclick="event.stopPropagation()">
+    <div id="modalInner"></div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('side').innerHTML = sidebar('cat');
+document.getElementById('top').innerHTML = topbar('Cake catalog',
+  '<a href="order.html" class="btn btn-primary btn-sm">New order</a>');
+document.getElementById('bkname').textContent = BAKERY.name;
+document.getElementById('bkaddr').textContent = BAKERY.address;
+
+let activeCat = "all";
+
+function renderCats(){
+  document.getElementById('cats').innerHTML = CATEGORIES.map(c=>
+    `<div class="chip ${activeCat===c.id?'on':''}" onclick="activeCat='${c.id}';render()">${c.label}</div>`
+  ).join('');
+}
+
+function priceLabel(c){
+  const per = c.tags.find(t=>/Per /.test(t));
+  return `från ${money(c.price)}${per?` <small>/ ${per.replace('Per ','').toLowerCase()}</small>`:''}`;
+}
+
+function render(){
+  renderCats();
+  const list = CAKES.filter(c => activeCat==='all' || c.cat===activeCat);
+  document.getElementById('grid').innerHTML = list.map(c=>`
+    <div class="cake-card" onclick="openCake('${c.id}')">
+      ${c.popular?'<span class="fav-tag pill pill-accent">Popular</span>':''}
+      <div class="cake-thumb"><img src="${c.img}" alt="${c.name}" loading="lazy"/></div>
+      <div class="cake-body">
+        <div class="cn">${c.name}</div>
+        <div class="cd">${c.desc}</div>
+        <div class="cf">
+          <span class="price">${priceLabel(c)}</span>
+          <span class="pill pill-gray">${c.tags[0]}</span>
+        </div>
+        <div class="row" style="gap:8px;margin-top:14px;">
+          <a href="order.html" class="btn btn-primary btn-sm" style="flex:1;" onclick="event.stopPropagation()">Order &amp; customise</a>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openCake('${c.id}')">Details</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openCake(id){
+  const c = cakeById(id);
+  document.getElementById('modalInner').innerHTML = `
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:0;">
+      <img src="${c.img}" alt="${c.name}" style="width:100%;height:100%;max-height:420px;object-fit:cover;"/>
+      <div class="card-pad" style="padding:26px;">
+        <div class="pill pill-gray" style="margin-bottom:12px;">${catLabel(c.cat)}</div>
+        <h2 style="font-size:22px;">${c.name}</h2>
+        <p class="muted" style="margin:10px 0 14px;">${c.desc}</p>
+        <div style="font-size:19px;font-weight:700;margin-bottom:14px;">${priceLabel(c)}</div>
+        <div class="pref-row" style="margin-bottom:16px;">
+          ${c.tags.map(t=>`<span class="pill pill-ok">${t}</span>`).join(' ')}
+        </div>
+        <div class="divider"></div>
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:10px;">Customisable on order</div>
+        <div class="pref-row">
+          <span class="pill pill-gray">Size / servings</span>
+          <span class="pill pill-gray">Colour &amp; theme</span>
+          <span class="pill pill-gray">Photo / logo</span>
+          <span class="pill pill-gray">Message</span>
+          <span class="pill pill-gray">Allergy options</span>
+        </div>
+        <div class="row" style="gap:10px;margin-top:22px;">
+          <a href="order.html" class="btn btn-primary" style="flex:1;">Order &amp; customise</a>
+          <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', closeModal);
+
+render();
+</script>
+</body>
+</html>
