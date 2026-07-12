@@ -47,8 +47,6 @@
         <div class="card">
           <div class="card-head">
             <h3>Upcoming celebrations</h3>
-            <div class="spacer"></div>
-            <span class="small muted">Hover a person for preferences</span>
           </div>
           <div id="timeline"></div>
         </div>
@@ -84,13 +82,7 @@ document.getElementById('side').innerHTML = sidebar('dash');
 document.getElementById('top').innerHTML = topbar('Dashboard',
   '<a href="order.html" class="btn btn-primary btn-sm">New order</a>');
 
-document.getElementById('timeline').innerHTML = EMPLOYEES.map(e => {
-  const cakes = e.favCakes.map(cakeById);
-  const diet = e.diet.length
-    ? e.diet.map(d=>`<span class="pill pill-warn">${d}</span>`).join('')
-    : '<span class="pill pill-gray">No restrictions</span>';
-  const likes = e.likes.map(l=>`<span class="pill pill-gray">${l}</span>`).join('');
-  return `
+document.getElementById('timeline').innerHTML = EMPLOYEES.map(e => `
   <div class="tl-item" onclick="location.href='order.html'">
     <div class="tl-date"><div class="d">${e.day}</div><div class="m">${e.month}</div></div>
     <div class="tl-sep"></div>
@@ -103,17 +95,7 @@ document.getElementById('timeline').innerHTML = EMPLOYEES.map(e => {
     </div>
     <span class="pill ${e.type.includes('Birthday')?'pill-accent':'pill-info'}">${e.type.includes('Birthday')?'Birthday':'Anniversary'}</span>
     <span class="countdown">${e.in}</span>
-    <div class="pref-pop">
-      <h4>${e.name.split(' ')[0]}'s preferences</h4>
-      <div class="pref-row">${diet}</div>
-      <div class="pref-row">${likes}</div>
-      <div class="small muted" style="margin-bottom:8px;">Favourite cakes</div>
-      <div class="pref-cakes">
-        ${cakes.map(c=>`<div class="pc"><img src="${c.img}" alt="${c.name}"/><span>${c.name}</span></div>`).join('')}
-      </div>
-    </div>
-  </div>`;
-}).join('');
+  </div>`).join('');
 </script>
 </body>
 </html>
